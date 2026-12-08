@@ -13,8 +13,10 @@ WHERE lab_number = '106'
   AND SUBSTRING(group_number, 5, 1) = '2';
 
 -- 3. Создать таблицу, содержащую данные 1 запроса с указанием всех данных таблицы «расписание» и групп, которыми будут заняты лаборатории.
+CREATE TABLE new_schedule (LIKE schedule INCLUDING ALL);
+
+INSERT INTO new_schedule (group_number, lab_number, discipline, weekday, lesson_number)
 SELECT group_number, lab_number, discipline, weekday, lesson_number
-INTO new_schedule
 FROM schedule 
 WHERE weekday = 'Понедельник' 
   AND lesson_number = 2;
@@ -23,7 +25,8 @@ WHERE weekday = 'Понедельник'
 INSERT INTO new_schedule (group_number, lab_number, discipline, weekday, lesson_number)
 SELECT group_number, lab_number, discipline, weekday, lesson_number
 FROM schedule
-WHERE SUBSTRING(group_number, 5, 1) = '1';
+WHERE SUBSTRING(group_number, 5, 1) = '1'
+ON CONFLICT DO NOTHING;
 
 -- 5. В созданной таблице сдвинуть все пары на одну вверх по вторникам, четвергам и субботам.
 UPDATE new_schedule
