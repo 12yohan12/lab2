@@ -21,11 +21,12 @@ WHERE weekday = 'Понедельник'
 ALTER TABLE new_schedule 
 ADD PRIMARY KEY (group_number, weekday, lesson_number);
 
--- 4. В созданную таблицу добавить расписание занятий всех групп первого курса.
+-- 4. В созданную таблицу добавить расписание занятий всех групп первого курса (без дубликатов).
 INSERT INTO new_schedule (group_number, lab_number, discipline, weekday, lesson_number)
 SELECT group_number, lab_number, discipline, weekday, lesson_number
 FROM schedule
-WHERE group_number ~ '^[0-9]*[^0-9]+1';
+WHERE group_number ~ '^[0-9]*[^0-9]+1'
+ON CONFLICT (group_number, weekday, lesson_number) DO NOTHING;
 
 -- 5. В созданной таблице сдвинуть все пары на одну вверх по вторникам, четвергам и субботам.
 UPDATE new_schedule
