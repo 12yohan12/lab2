@@ -9,7 +9,7 @@ SELECT DISTINCT group_number
 FROM schedule 
 WHERE lab_number = '106' 
   AND weekday = 'Среда' 
-  AND group_number ~ '^[0-9]*[^0-9]+2';
+  AND group_number ~ '[а-яА-Яa-zA-Z]2-';
 
 -- 3. Создать таблицу, содержащую данные 1 запроса с указанием всех данных таблицы «расписание» и групп, которыми будут заняты лаборатории.
 SELECT group_number, lab_number, discipline, weekday, lesson_number
@@ -19,19 +19,22 @@ WHERE weekday = 'Понедельник'
   AND lesson_number = 2;
 
 ALTER TABLE new_schedule 
-ADD PRIMARY KEY (group_number, weekday, lesson_number);
+ADD CONSTRAINT new_schedule_pkey 
+PRIMARY KEY (group_number, weekday, lesson_number) 
+DEFERRABLE INITIALLY DEFERRED;
 
--- 4. В созданную таблицу добавить расписание занятий всех групп первого курса (без дубликатов).
+-- 4. В созданную таблицу добавить расписание занятий всех групп первого курса.
 INSERT INTO new_schedule (group_number, lab_number, discipline, weekday, lesson_number)
 SELECT group_number, lab_number, discipline, weekday, lesson_number
 FROM schedule
-WHERE group_number ~ '^[0-9]*[^0-9]+1'
+WHERE group_number ~ '[а-яА-Яa-zA-Z]1-'
 ON CONFLICT (group_number, weekday, lesson_number) DO NOTHING;
 
 -- 5. В созданной таблице сдвинуть все пары на одну вверх по вторникам, четвергам и субботам.
 UPDATE new_schedule
 SET lesson_number = lesson_number - 1
-WHERE weekday IN ('Вторник', 'Четверг', 'Суббота');
+WHERE weekday IN ('Вторник', 'Четверг', 'Суббота')
+  AND lesson_number > 1;
 
 -- 6. Удалить из созданной таблицы все занятия в 106 лаборатории по понедельникам.
 DELETE FROM new_schedule
